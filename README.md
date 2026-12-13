@@ -28,14 +28,14 @@ If the button above doesn't work, add `https://github.com/Diego0Alonso/ha_free_g
 
 ### Manual installation
 
-- Copy `free_games` folder from [latest release](https://github.com/Diego0Alonso/ha_free_games/releases/latest) to your `<config dir>/custom_components/` directory.
+- Copy `free_games_tracker` folder from [latest release](https://github.com/Diego0Alonso/ha_free_games/releases/latest) to your `<config dir>/custom_components/` directory.
 - Restart Home Assistant.
 
 ## Configuration
 
 Adding Free Games to your Home Assistant instance can be done via the UI using this button:
 
-[![image](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start?domain=free_games)
+[![image](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start?domain=free_games_tracker)
 
 ### Manual Configuration
 
@@ -56,7 +56,7 @@ To enable debug for Free Games integration, add following to your `configuration
 logger:
   default: info
   logs:
-    custom_components.free_games: debug
+    custom_components.free_games_tracker: debug
 ```
 
 ## Make a card
