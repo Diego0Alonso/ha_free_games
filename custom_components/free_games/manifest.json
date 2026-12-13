@@ -1,6 +1,9 @@
 {
   "domain": "free_games",
   "name": "Free Games",
+  "categories": [
+    "media_entertainment.gaming"
+  ],
   "codeowners": ["@Diego0Alonso"],
   "config_flow": true,
   "dependencies": [],
