@@ -6,7 +6,7 @@
   ],
   "codeowners": ["@Diego0Alonso"],
   "config_flow": true,
-  "dependencies": [],
+  "dependencies": ["frontend", "http"],
   "documentation": "https://github.com/Diego0Alonso/ha_free_games#readme",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/Diego0Alonso/ha_free_games/issues",

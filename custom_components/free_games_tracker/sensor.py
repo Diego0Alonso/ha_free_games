@@ -35,6 +35,56 @@ PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend(
 _LOGGER = logging.getLogger(__name__)
 
 
+def _extract_image_url(key_images: list[dict], preferred_types: tuple[str, ...]) -> str:
+    """Return the first matching image URL by type, or fallback to the first image."""
+    if not key_images:
+        return DEFAULT_POSTER
+
+    by_type = {
+        img.get("type"): img.get("url")
+        for img in key_images
+        if img.get("type") and img.get("url")
+    }
+    for img_type in preferred_types:
+        if img_type in by_type:
+            return by_type[img_type]
+
+    return key_images[0].get("url") or DEFAULT_POSTER
+
+
+def _build_game_url(game: dict) -> str:
+    """Build the Epic Games Store URL for claiming a promotional game."""
+    slug: str | None = None
+
+    for mappings_key in ("catalogNs", "offerMappings"):
+        mappings = game.get(mappings_key)
+        if isinstance(mappings, dict):
+            mappings = mappings.get("mappings")
+        if isinstance(mappings, list):
+            for mapping in mappings:
+                if mapping.get("pageType") == "productHome" and mapping.get("pageSlug"):
+                    slug = mapping["pageSlug"]
+                    break
+        if slug:
+            break
+
+    if not slug:
+        for field in ("productSlug", "urlSlug"):
+            candidate = game.get(field)
+            if isinstance(candidate, str) and candidate and candidate != "[]":
+                if field == "urlSlug" and "mysterygame" in candidate.lower():
+                    continue
+                slug = candidate.removesuffix("/home")
+                break
+
+    if not slug:
+        return "https://store.epicgames.com/free-games"
+
+    slug = slug.lstrip("/")
+    section = "bundles" if game.get("offerType") == "BUNDLE" else "p"
+    return f"https://store.epicgames.com/{section}/{slug}"
+
+
 async def async_setup_entry(
     hass: core.HomeAssistant,
     config_entry: config_entries.ConfigEntry,
@@ -176,9 +226,15 @@ class FreeGamesSensor(Entity):
                 [
                     dict(
                         title=game.get("title"),
-                        poster=game["keyImages"][0]["url"]
-                        if game["keyImages"]
-                        else DEFAULT_POSTER,
+                        poster=_extract_image_url(
+                            game.get("keyImages", []),
+                            ("OfferImageTall", "Thumbnail", "OfferImageWide"),
+                        ),
+                        fanart=_extract_image_url(
+                            game.get("keyImages", []),
+                            ("OfferImageWide", "DieselStoreFrontWide", "Thumbnail"),
+                        ),
+                        url=_build_game_url(game),
                         rating=self.get_score_metacritic(game.get("title")),
                         synopsis=game.get("description"),
                         studio=game["seller"]["name"],

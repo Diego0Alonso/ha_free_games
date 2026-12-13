@@ -9,7 +9,7 @@ Custom integration for Home Assistant to track free games promotions (currently 
 - **100% Free Games Only**: Filters active promotions using the `promotions` field and compares `originalPrice` with `discount` so only completely free games are listed (excluding partially discounted titles).
 - **Modern Home Assistant & Python Compatibility**: Uses `async_forward_entry_setups`, `urllib3.util.retry.Retry` (`allowed_methods`), and updated async handling compatible with Python 3.12+ / 3.13+.
 - **Improved Error Handling & Logging**: Clearer API error reporting and debug logging for troubleshooting.
-- **Card Ready**: Formats game metadata (poster, Metacritic rating, release date, synopsis, publisher) for use with `upcoming-media-card`.
+- **Built-in Lovelace Card (`custom:free-games-card`)**: Included automatically by the integration with rounded fanart cards and direct click-to-claim links to Epic Games Store (also remains compatible with `upcoming-media-card`).
 
 ## Install
 
@@ -61,16 +61,18 @@ logger:
 
 ## Make a card
 
-To view Free Games information, follow an example of a card. Remember to install the [upcoming-media-card](https://github.com/NemesisRE/upcoming-media-card).
+The integration automatically registers the built-in `custom:free-games-card` Lovelace card (no extra frontend install required). Clicking any game card opens its Epic Games Store claim page directly.
 
 ```yaml
-type: custom:upcoming-media-card
+type: custom:free-games-card
 entity: sensor.free_games
 title: Free Games
 max: 10
-image_style: fanart
 date: ddmm
+border_radius: 12px
 line1_text: "Metacritic: $rating"
+line2_text: "$date"
+line3_text: "$studio"
 ```
 
 After setup, the card above will show only 100% free promotional games:

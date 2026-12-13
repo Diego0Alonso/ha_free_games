@@ -1,10 +1,14 @@
 import logging
+from pathlib import Path
 from typing import Optional, Union
 
 import requests
 from homeassistant import config_entries, core
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.const import Platform
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.loader import async_get_integration
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
@@ -17,14 +21,39 @@ from .const import (
 )
 
 PLATFORMS = [Platform.SENSOR]
+FRONTEND_REGISTERED = f"{DOMAIN}_frontend_registered"
+CARD_URL_BASE = f"/{DOMAIN}"
+CARD_FILENAME = "free-games-card.js"
 
 _LOGGER = logging.getLogger(__name__)
+
+
+async def _async_register_frontend(hass: core.HomeAssistant) -> None:
+    """Serve and register the custom Lovelace card once per HA startup."""
+    if hass.data.get(FRONTEND_REGISTERED):
+        return
+
+    card_path = Path(__file__).parent / "frontend" / CARD_FILENAME
+    if not card_path.is_file():
+        return
+
+    integration = await async_get_integration(hass, DOMAIN)
+    version = integration.version or "0"
+    url_path = f"{CARD_URL_BASE}/{CARD_FILENAME}"
+
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(url_path, str(card_path), True)]
+    )
+    add_extra_js_url(hass, f"{url_path}?v={version}")
+    hass.data[FRONTEND_REGISTERED] = True
 
 
 async def async_setup_entry(
     hass: core.HomeAssistant, entry: config_entries.ConfigEntry
 ) -> bool:
     """Set up Free Games from a config entry."""
+
+    await _async_register_frontend(hass)
 
     data = await get_games(
         hass=hass,
